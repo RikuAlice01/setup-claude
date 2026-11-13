@@ -1,12 +1,69 @@
+# setup-claude — ตั้งโปรเจกต์ให้ทำงานกับ Claude Code
+
+ชุดเครื่องมือสำหรับขึ้นโปรเจกต์ใหม่ **หรือ** นำโปรเจกต์ที่พัฒนาไปแล้วเข้าระบบเดียวกัน
+คัดโครงมาจากโปรเจกต์จริงที่ใช้วิธีนี้มากว่า 890 หมวดงาน แล้วตัดชื่อเฉพาะออกหมด
+
+## เริ่มเร็ว
+
+1. ลงสกิลสองตัว (ทำครั้งเดียวต่อเครื่อง) — ลิงก์โฟลเดอร์เข้า `~/.claude/skills/`
+
+   ```bash
+   # Windows (cmd)
+   mklink /J "%USERPROFILE%\.claude\skills\project-wizard" "<setup-claude>\skills\project-wizard"
+   mklink /J "%USERPROFILE%\.claude\skills\task-tracker"   "<setup-claude>\skills\task-tracker"
+   # macOS / Linux
+   ln -s <setup-claude>/skills/project-wizard ~/.claude/skills/project-wizard
+   ln -s <setup-claude>/skills/task-tracker   ~/.claude/skills/task-tracker
+   ```
+
+2. เปิด Claude Code ที่โปรเจกต์ปลายทาง แล้วพิมพ์ **"ตั้งโปรเจกต์ใหม่"** (หรือ "wizard setup" ·
+   "เอา setup-claude ไปใช้กับโปรเจกต์นี้")
+3. Claude สแกนโปรเจกต์ → สัมภาษณ์ทีละรอบ (ตัวเลือกที่แนะนำอยู่บนสุด) → วางไฟล์ตามโมดูลที่เลือก
+
+**ไม่ทับของเดิม** — ไฟล์ที่มีอยู่แล้วจะได้ `<ไฟล์>.proposed` ไว้ข้างๆ ให้ดู diff แล้วรวมเอง ·
+โปรเจกต์ที่มีธรรมเนียมอยู่แล้ว (ชื่อโฟลเดอร์ · ไฟล์เวอร์ชัน · devlog) wizard ใช้ของเดิมเป็นค่าตั้งต้น
+
+## ในเรพอนี้มีอะไร
+
+```
+setup-claude/
+├── CLAUDE.md · PLAN.md        แม่แบบกฎ + แผน (คู่มือการเขียนอยู่ครึ่งล่างของไฟล์นี้)
+├── skills/
+│   ├── project-wizard/        wizard: SKILL.md (ขั้นตอนสัมภาษณ์) · detect.py (สแกน) · apply.py (วางแม่แบบ)
+│   └── task-tracker/          ระบบจัดการงาน: plan/ → PLAN.md + หน้าเว็บ แผน/รอเคาะ/รีวิว
+├── modules/                   ของที่ wizard วางได้ — แต่ละโฟลเดอร์มี MODULE.md (ถามอะไร · เขียนไฟล์ไหน · ตรวจยังไง)
+└── prompts/                   ข้อความสั่งงานที่ใช้ซ้ำได้ (แทน 1promts.md · ตัวเดิมอยู่ใน prompts/examples/)
+```
+
+| โมดูล | ตั้งอะไรให้ |
+|---|---|
+| (หลัก) task-tracker | `plan/` (JSON) → `PLAN.md` · `tools/plan/plan.py` · หน้าเว็บจัดการงานในเครื่อง |
+| `knowledge` | คลังความรู้: project-overview · traps · plan-and-summaries · tools · feature-rollout 9 ด้าน · owner-decisions |
+| `versioning` | เลื่อนเวอร์ชันทุกการส่งของ · เวอร์ชันบนจอ · devlog `M/D/Y [STATE] desc (ver)` |
+| `tasks-summary` | กฎ + แม่แบบไฟล์สรุป + ขั้นตอน "เขียนสรุป" · `check-summary-ranges.mjs` ตรวจช่วงเวอร์ชันต่อกันพอดี |
+| `stack` | เลือกสแตก (Vite+TS+Tailwind+shadcn · Fastify · MongoDB · Redis/BullMQ · i18n · กราฟ · editor) แล้วบันทึกเป็นเอกสาร |
+| `docker` | compose แยกคอนเทนเนอร์ · named volume · healthcheck · `.env.example` · คู่มือ deploy |
+| `repos` | repo หลัก + repo ย่อย (submodule) · `tools/cascade.sh` ส่งงานลูกก่อนแม่ · กฎ main ตาม dev · ห้าม detach |
+| `prod-maintenance` | สคริปต์บำรุงฐานบน prod (อ่านอย่างเดียวเป็นค่าตั้งต้น · ธง WRITE รายขั้น · WRITE_ALL) + ด่าน + กติกาเข้า prod |
+| `skills` | แคตตาล็อกสกิลที่แนะนำ + จุดที่ชนกับกฎ + `install.py` (ถามก่อนลงทีละตัว) |
+| `claude-config` | hook ใน `.claude/settings.json` · หน่วยความจำตั้งต้น · คลังกฎ CLAUDE.md แยกตามสแตก |
+| `quality` | ด่านทะเบียน↔ไฟล์ · e2e ล็อกอินบัญชีทดสอบ · CI (typecheck + test) · `.gitattributes` (.bat = CRLF) |
+| `tutorial` | `start-tutorial.md` คู่มือวันแรก (คน + Claude) · prompt สร้างคู่มือในแอป |
+
+ใช้แม่แบบเองโดยไม่ผ่าน wizard ก็ได้:
+`python skills/project-wizard/scripts/apply.py <โมดูล> <โปรเจกต์> --vars vars.json --dry-run`
+(ตัวแปร `{{VAR}}` ของแต่ละโมดูลอยู่ใน MODULE.md ของมัน · ขาดตัวไหน apply.py บอกแล้วไม่เขียนอะไร)
+
+---
+
 # คู่มือแม่แบบ CLAUDE.md + PLAN.md
 
-ชุดแม่แบบสองไฟล์สำหรับตั้งต้นโปรเจกต์ใหม่ที่ทำงานร่วมกับ Claude Code
-คัดโครงมาจากโปรเจกต์ Growstore ซึ่งใช้วิธีนี้มากว่า 750 หมวดงาน
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `CLAUDE.md` | **กฎที่ต้องทำตาม** — Claude Code โหลดไฟล์นี้เข้าบริบททุกเซสชันอัตโนมัติ |
+| `PLAN.md` | **งานที่ยังไม่เสร็จ** — ทุกคำสั่งของเจ้าของงานลงที่นี่ก่อนลงมือ · เมื่อใช้ task-tracker ไฟล์นี้ถูกสร้างจาก `plan/` (อย่าแก้ตรง) |
 
-| ไฟล์ | กลายเป็น | หน้าที่ |
-|---|---|---|
-| `CLAUDE(temp).md` | `CLAUDE.md` | **กฎที่ต้องทำตาม** — Claude Code โหลดไฟล์นี้เข้าบริบททุกเซสชันอัตโนมัติ |
-| `PLAN(Temp).md` | `PLAN.md` | **งานที่ยังไม่เสร็จ** — ทุกคำสั่งของเจ้าของงานลงที่นี่ก่อนลงมือ |
+wizard ทำขั้นตอนข้างล่างให้เอง — ส่วนนี้ไว้อ่านว่าทำไม และใช้ตอนตั้งด้วยมือ
 
 ---
 
@@ -25,11 +82,11 @@
 
 ## เริ่มใช้ในโปรเจกต์ใหม่
 
-1. **คัดลอกสองไฟล์ไปที่รากของโปรเจกต์** แล้วเปลี่ยนชื่อ
+1. **คัดลอกสองไฟล์ไปที่รากของโปรเจกต์**
 
    ```bash
-   cp "CLAUDE(temp).md" <โปรเจกต์ใหม่>/CLAUDE.md
-   cp "PLAN(Temp).md"   <โปรเจกต์ใหม่>/PLAN.md
+   cp CLAUDE.md <โปรเจกต์ใหม่>/CLAUDE.md
+   cp PLAN.md   <โปรเจกต์ใหม่>/PLAN.md
    ```
 
 2. **แทนค่าทุกตัวที่อยู่ใน `<...>`** — ค้นด้วย `<` จะเจอครบ
@@ -160,5 +217,5 @@
 - เจ้าของงาน: เปิดดูแผน · ตอบงานที่รอเคาะ · พิมพ์สั่งงานใหม่ · กดเลือก แก้/คงเดิม ในรีวิว
 - Claude: ลงงานใหม่ (`plan.py new`) · เปลี่ยนสถานะ (`plan.py status`) · ทำรีวิวทั้งแอป · แตก agent แก้ขนานกัน
 
-เริ่มใช้: `python skills/task-tracker/scripts/init.py <โปรเจกต์>` แล้ว `node review/capture/serve.mjs` · รายละเอียดใน `skills/task-tracker/SKILL.md`
+เริ่มใช้: `python skills/task-tracker/scripts/init.py <โปรเจกต์>` (วาง `plan/` · `tools/plan/plan.py` · `review/`) แล้ว `node review/capture/serve.mjs` · รายละเอียดใน `skills/task-tracker/SKILL.md`
 เวอร์ชันแรก (รีวิวอย่างเดียว) ยังอยู่ที่เรพอ `ui-review-tracker`

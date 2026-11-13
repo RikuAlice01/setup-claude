@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash({{TYPECHECK_CMD}}:*)",
+      "Bash({{TEST_CMD}}:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON}} \"$CLAUDE_PROJECT_DIR/.claude/hooks/plan-check.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

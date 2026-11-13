@@ -26,7 +26,7 @@ plan/plan.json        {"title", "lastSection", "tasks": [{id, task, status, next
 plan/sections/<§>.md  full body of one section (starts "## <§> · <title>") — edit these freely, diffs stay readable
 plan/blocks/*.md      header, status legend, part headings, non-§ text
 ```
-Commands (`P=review/capture/plan.py`):
+Commands (`P=tools/plan/plan.py`):
 - New request from the owner → **first thing, before any work**: `python $P new plan "[FEAT]" "<owner's exact words>" --date="<วันที่>"` → prints the new §; then write the 9-area plan into `plan/sections/<§>.md`.
 - Status changes in the same commit as the work: `python $P status plan <§> doing|todo|waiting|blocked|closed|optional "<where it is>" "<next step>"`.
 - Always finish with `python $P render plan PLAN.md` and commit `plan/` + `PLAN.md` together. `python $P check plan PLAN.md` exits 1 if they drift (use in a hook/CI).

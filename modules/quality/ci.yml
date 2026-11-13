@@ -1,0 +1,60 @@
+name: CI
+
+# Runs on PRs into main (dev → main promotion) + manual runs. Dev pushes trigger nothing —
+# keeps a free-tier minute budget alive. Widen `on:` if minutes are not a concern.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [{{CI_PACKAGES}}]          # e.g. backend, frontend
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          # Private submodules need a PAT with Contents:Read on each sub repo.
+          # Falls back to GITHUB_TOKEN (enough when there are no private submodules).
+          token: ${{ secrets.GH_SUBMODULE_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: {{NODE_VERSION}}
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Tests
+        run: {{CI_TEST_CMD}}                 # e.g. npx vitest run
+        env:
+          NODE_ENV: test
+
+  repo-guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: {{NODE_VERSION}}
+      - name: Registry guards (files ↔ docs)
+        run: node --test "{{GUARD_DIR}}/*.test.mjs"
+      - name: PLAN.md matches plan/
+        # plan.py must be committed for this step (review/ is git-ignored) — see MODULE.md
+        run: if [ -f {{PLAN_TOOL}} ]; then python3 {{PLAN_TOOL}} check plan {{PLAN_FILE}}; else echo "no plan tool — skipped"; fi
+      - name: Generated registries are up to date
+        # Re-run each generator; any diff = someone added a page/modal without regenerating.
+        run: |
+          {{GENERATE_CMDS}}
+          git diff --exit-code

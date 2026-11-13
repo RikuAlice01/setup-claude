@@ -1,0 +1,8 @@
+# One block per sub repo. `branch` = the branch tools/cascade.sh checks out and pushes for it.
+# Easiest way to add one (writes this block for you):
+#   git submodule add -b {{ROOT_BRANCH}} {{SUB_URL}} {{SUB_PATH}}
+# A docs/log repo with no dev branch uses: branch = {{MAIN_BRANCH}}
+[submodule "{{SUB_PATH}}"]
+	path = {{SUB_PATH}}
+	url = {{SUB_URL}}
+	branch = {{ROOT_BRANCH}}

@@ -1,0 +1,1 @@
+{{TODAY_MDY}}	[/] ตั้งโครงโปรเจกต์ด้วย setup-claude wizard ({{START_VERSION}})

@@ -1,0 +1,107 @@
+{
+  "_note": "Single source for install.py. Commands copied from each repo's README (verified 2026-11-14). 'derived' = not printed in the README; built from the skills CLI flags the README documents.",
+  "skills": [
+    {
+      "name": "task-tracker",
+      "source": "local:skills/task-tracker",
+      "url": "setup-claude/skills/task-tracker",
+      "purpose": "แผนงาน (plan/ → PLAN.md) + หน้าเว็บติดตามงาน/รีวิว UI · แท็บรอเคาะ",
+      "conflict": "PLAN.md กลายเป็นไฟล์ที่ถูกสร้าง — แก้ที่ plan/ แล้ว render ห้ามแก้ PLAN.md ด้วยมือ",
+      "kind": "link",
+      "scope": "user",
+      "after": "python <skill-dir>/scripts/init.py <project-root>"
+    },
+    {
+      "name": "project-wizard",
+      "source": "local:skills/project-wizard",
+      "url": "setup-claude/skills/project-wizard",
+      "purpose": "สัมภาษณ์เจ้าของงานแล้วตั้งโปรเจกต์ (ใหม่หรือที่มีอยู่) จาก modules/",
+      "conflict": "ไม่ทับไฟล์เดิม — เขียน *.proposed ให้รวมเอง",
+      "kind": "link",
+      "scope": "user"
+    },
+    {
+      "name": "ponytail",
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "purpose": "บันไดความขี้เกียจ — โค้ดน้อยสุดที่ใช้ได้ · ใช้กับทุกงานโค้ด",
+      "conflict": "ห้ามย่อจนข้ามการอ่านโค้ด · ห้ามย่อทิ้ง: การประทับผู้เช่า · ด่านสิทธิ์ · การตรวจค่าเข้า",
+      "kind": "plugin",
+      "readme": ["/plugin marketplace add DietrichGebert/ponytail", "/plugin install ponytail@ponytail"],
+      "cmd": [["claude", "plugin", "marketplace", "add", "DietrichGebert/ponytail"], ["claude", "plugin", "install", "ponytail@ponytail"]]
+    },
+    {
+      "name": "caveman",
+      "url": "https://github.com/JuliusBrussee/caveman",
+      "purpose": "สไตล์ตอบสั้น ตัดคำเติม ไม่ตัดสาระ",
+      "conflict": "ของที่เขียนลงไฟล์ (PLAN.md · devlog · commit · knowledge) ต้องเป็นภาษาปกติเสมอ",
+      "kind": "plugin",
+      "readme": ["claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman", "skill อย่างเดียว: npx skills add JuliusBrussee/caveman -g"],
+      "cmd": [["claude", "plugin", "marketplace", "add", "JuliusBrussee/caveman"], ["claude", "plugin", "install", "caveman@caveman"]]
+    },
+    {
+      "name": "planning-with-files",
+      "url": "https://github.com/OthmanAdi/planning-with-files",
+      "purpose": "งานยาวหลายขั้น จดสถานะไว้บนดิสก์",
+      "conflict": "ห้ามสร้าง task_plan.md/findings.md/progress.md — ลง PLAN.md + devlog แทน · ปลั๊กอินมี hook แบบ exec-form `sh` ซึ่งพังบน Windows ที่ไม่มี sh ใน PATH ⇒ ติดตั้งแบบ skill อย่างเดียว",
+      "kind": "cmd",
+      "readme": ["npx skills add OthmanAdi/planning-with-files --skill planning-with-files -g"],
+      "cmd": [["npx", "skills", "add", "OthmanAdi/planning-with-files", "--skill", "planning-with-files", "-g"]]
+    },
+    {
+      "name": "strategic-compact",
+      "url": "https://github.com/affaan-m/ECC/tree/main/skills/strategic-compact",
+      "purpose": "เตือนให้ /compact ตอนจบเฟส แทนการ auto-compact กลางงาน",
+      "conflict": "เขียนแผนลงไฟล์ก่อน compact เสมอ · hook ต้องใช้ suggest-compact.js + scripts/lib ของ ECC (ดู modules/claude-config)",
+      "kind": "cmd",
+      "derived": true,
+      "readme": ["ECC ทั้งชุด: /plugin marketplace add https://github.com/affaan-m/ECC แล้ว /plugin install ecc@ecc (ใหญ่ — ไม่แนะนำถ้าต้องการแค่ตัวนี้)"],
+      "cmd": [["npx", "skills", "add", "affaan-m/ECC", "--skill", "strategic-compact", "-g"]]
+    },
+    {
+      "name": "skill-router",
+      "url": "https://github.com/hussi9/skill-router",
+      "purpose": "ไม่แน่ใจว่างานนี้ควรใช้สกิลไหน",
+      "conflict": "ตัวจับคู่อ่านคำอังกฤษ — ประโยคไทยคืน NONE · ติดตั้งสกิลใหม่แล้วรัน build_catalog.py → build_index.py จากรากเรพอ · README สั่ง install_hooks.py ด้วย (เขียน 6 hook ลง settings.json) — ข้ามได้ถ้าไม่อยากให้การ์ดขึ้นทุกพรอมต์",
+      "kind": "cmd",
+      "readme": ["git clone https://github.com/hussi9/skill-router ~/devpro/skill-router", "ln -s ~/devpro/skill-router ~/.claude/skills/skill-router", "python3 ~/.claude/skills/skill-router/scripts/install_hooks.py", "python3 ~/.claude/skills/skill-router/scripts/build_catalog.py", "python3 ~/.claude/skills/skill-router/scripts/build_index.py --enrich"],
+      "cmd": [["git", "clone", "https://github.com/hussi9/skill-router", "{{USER_SKILLS}}/skill-router"]],
+      "after": "python3 ~/.claude/skills/skill-router/scripts/build_catalog.py && python3 ~/.claude/skills/skill-router/scripts/build_index.py"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "purpose": "ออกแบบ/รื้อหน้าจอ — สี ฟอนต์ เลย์เอาต์ กราฟ",
+      "conflict": "ใช้ภายใต้ UI conventions ของโปรเจกต์ (prompts/) — สไตล์ที่สกิลเสนอต้องไม่ทับ design system เดิม",
+      "kind": "plugin",
+      "readme": ["/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill", "/plugin install ui-ux-pro-max@ui-ux-pro-max-skill", "ระดับโปรเจกต์: npx ui-ux-pro-max-cli init --ai claude"],
+      "cmd": [["claude", "plugin", "marketplace", "add", "nextlevelbuilder/ui-ux-pro-max-skill"], ["claude", "plugin", "install", "ui-ux-pro-max@ui-ux-pro-max-skill"]]
+    },
+    {
+      "name": "stack-diagram",
+      "url": "https://github.com/caru-ini/stack-diagram",
+      "purpose": "บรรยายสแตกเป็นประโยค → แผนภาพสถาปัตยกรรมพร้อมโลโก้ (ใช้ใน README)",
+      "conflict": "—",
+      "kind": "cmd",
+      "readme": ["npx skills add caru-ini/stack-diagram"],
+      "cmd": [["npx", "skills", "add", "caru-ini/stack-diagram", "-g"]]
+    },
+    {
+      "name": "security-audit",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "purpose": "ตรวจช่องโหว่ทั้ง codebase แบบหลายเอเจนต์ (recon → hunt → validate → report)",
+      "conflict": "กินโทเคนมาก (เอเจนต์ย่อยหลายตัว) — รันเมื่อสั่งเท่านั้น · ผลลงที่ ~/security-audit-skill/<repo>/run-N ไม่ใช่ในเรพอ · รันโค้ดเป้าหมายได้เฉพาะใน sandbox",
+      "kind": "cmd",
+      "readme": ["npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global"],
+      "cmd": [["npx", "skills", "add", "https://github.com/cloudflare/security-audit-skill", "--skill", "security-audit", "--global"]]
+    },
+    {
+      "name": "open-code-review",
+      "url": "https://github.com/alibaba/open-code-review",
+      "purpose": "รีวิวโค้ดบน git diff ระดับบรรทัด (CLI `ocr` + ปลั๊กอิน)",
+      "conflict": "โหมดปกติเรียก LLM ของ OCR เอง (ต้องตั้ง provider/API key แยก · โค้ดออกไปหา provider นั้น) ⇒ แนะนำ /open-code-review:delegate-review ที่ใช้โมเดลของ Claude Code · ต้อง Git >= 2.41",
+      "kind": "plugin",
+      "readme": ["npm install -g @alibaba-group/open-code-review", "/plugin marketplace add alibaba/open-code-review", "/plugin install open-code-review@open-code-review"],
+      "cmd": [["npm", "install", "-g", "@alibaba-group/open-code-review"], ["claude", "plugin", "marketplace", "add", "alibaba/open-code-review"], ["claude", "plugin", "install", "open-code-review@open-code-review"]]
+    }
+  ]
+}

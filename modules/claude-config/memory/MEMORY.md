@@ -1,0 +1,4 @@
+- [Reply in {{REPLY_LANG}}](feedback_reply_language.md) — every chat reply in {{REPLY_LANG}}; code, commits, comments stay English
+- [Log task in devlog first](feedback_devlog_first.md) — {{DEVLOG_FILE}} line FIRST, before edits. `M/D/Y\t[STATE] desc ({{VERSION_EXAMPLE}})`, STATE ∈ `[ ]`/`[...]`/`[/]`
+- [Do small steps, check in](feedback_small_steps_check_in.md) — one step, then pause; don't chain many phases in one push
+- [Prod access rules](reference_prod_access.md) — `{{PROD_SSH_ALIAS}}`: read-only freely, ASK before write/restart/delete, log prod commands in devlog

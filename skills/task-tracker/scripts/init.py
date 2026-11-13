@@ -63,7 +63,12 @@ EMPTY_BLOCKS = {
 def setup_plan(root):
     plan_dir = os.path.join(root, 'plan')
     plan_md = os.path.join(root, 'PLAN.md')
-    tool = os.path.join(root, 'review', 'capture', 'plan.py')
+    # plan.py lives in git (tools/plan/) so CI/hooks can run `plan.py check` — review/ is gitignored
+    tool = os.path.join(root, 'tools', 'plan', 'plan.py')
+    if not os.path.exists(tool):
+        os.makedirs(os.path.dirname(tool), exist_ok=True)
+        shutil.copy2(os.path.join(TPL, 'review', 'capture', 'plan.py'), tool)
+        print('write   tools/plan/plan.py')
     if os.path.exists(os.path.join(plan_dir, 'plan.json')):
         print('keep    plan/ (มีอยู่แล้ว)')
         return

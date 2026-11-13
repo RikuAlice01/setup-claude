@@ -1,0 +1,27 @@
+# Same line endings for everyone, regardless of core.autocrlf.
+* text=auto eol=lf
+
+# cmd.exe reads LF-only batch files wrong (label/goto use CRLF byte offsets) —
+# a .bat that worked breaks as soon as a line is added. Batch files are CRLF, always.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary — never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.exe binary
+*.dll binary
+*.node binary
+*.wasm binary

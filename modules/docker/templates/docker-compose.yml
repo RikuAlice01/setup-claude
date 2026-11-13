@@ -1,0 +1,131 @@
+# {{PROJECT_NAME}} — one container per service, data in named volumes.
+# Same file for dev box and server:
+#   dev:    docker compose up -d --build
+#   build:  docker compose build && docker compose push      (needs IMAGE_PREFIX in .env)
+#   server: docker compose pull && docker compose up -d       (server has no source → never --build there)
+# Secrets come from .env (copy .env.example). Required ones fail fast with ":?".
+name: {{PROJECT_SLUG}}
+
+services:
+  mongodb:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?set MONGO_ROOT_USER in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASS:?set MONGO_ROOT_PASS in .env}
+      MONGO_INITDB_DATABASE: {{DB_NAME}}
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-27017}:27017" # loopback only — never expose the DB publicly
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # AOF on (survives restart) · noeviction (BullMQ must never lose jobs silently)
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./{{BACKEND_DIR}}
+    image: ${IMAGE_PREFIX:-{{PROJECT_SLUG}}}/backend:${TAG:-latest}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-{{TZ}}} # without TZ the container runs UTC and every local date is off
+      NODE_ENV: production
+      PORT: "{{BACKEND_PORT}}"
+      HOST: 0.0.0.0
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASS}@mongodb:27017/{{DB_NAME}}?authSource=admin
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (>=32 chars) in .env}
+      FRONTEND_URL: ${PUBLIC_URL:-http://localhost:{{FRONTEND_PORT}}}
+      MEDIA_STORAGE_DIR: /app/media
+      MEDIA_PUBLIC_BASE_URL: /media
+    ports:
+      - "${BACKEND_HOST_PORT:-{{BACKEND_PORT}}}:{{BACKEND_PORT}}"
+    volumes:
+      - media_data:/app/media # uploads land here; the media container serves them
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    restart: unless-stopped
+
+  media:
+    image: nginx:alpine
+    volumes:
+      - media_data:/app/media:ro
+      - ./infra/media-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./{{FRONTEND_DIR}}
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+    image: ${IMAGE_PREFIX:-{{PROJECT_SLUG}}}/frontend:${TAG:-latest}
+    # nginx in this image proxies /api → backend and /media → media.
+    # Both must be listed here, or `up -d frontend` alone crash-loops with
+    # "host not found in upstream".
+    depends_on:
+      backend:
+        condition: service_healthy
+      media:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_HOST_PORT:-{{FRONTEND_PORT}}}:80"
+    restart: unless-stopped
+
+  # Daily mongodump into its own volume. Start with: docker compose --profile backup up -d
+  mongo-backup:
+    image: mongo:7
+    profiles: ["backup"]
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      MONGO_ROOT_USER: ${MONGO_ROOT_USER}
+      MONGO_ROOT_PASS: ${MONGO_ROOT_PASS}
+      RETAIN_DAYS: ${BACKUP_RETAIN_DAYS:-14}
+    volumes:
+      - mongo_backups:/backups
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          f=/backups/{{DB_NAME}}-$$(date +%Y%m%d-%H%M).gz
+          mongodump --host mongodb -u "$$MONGO_ROOT_USER" -p "$$MONGO_ROOT_PASS" --authenticationDatabase admin --db {{DB_NAME}} --gzip --archive="$$f" && echo "[backup] $$f" || echo "[backup] failed"
+          find /backups -name '*.gz' -mtime +$$RETAIN_DAYS -delete
+          sleep 86400
+        done
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  redis_data:
+  media_data:
+  mongo_backups:

@@ -234,7 +234,7 @@
   }
 
   document.addEventListener('click', async (e) => {
-    const b = e.target.closest('button.trk-btn');
+    const b = e.target.closest('button.trk-btn[data-act]'); // only fix/keep — plan buttons share .trk-btn
     if (!b) return;
     if (!live) { alert('ดูอย่างเดียว — รัน node review/capture/serve.mjs แล้วเปิดลิงก์ที่มันพิมพ์ออกมา เพื่อบันทึก'); return; }
     const id = b.dataset.id;

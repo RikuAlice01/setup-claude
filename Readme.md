@@ -153,20 +153,7 @@
 
 ---
 
-## สกิล `skills/ui-review-tracker` — รีวิว UI ทั้งแอป แล้วไล่แก้ด้วยตัวติดตาม
+## สกิล ui-review-tracker — ย้ายไปเรพอของตัวเองแล้ว
 
-ยกมาจากระบบรีวิวของ Growstore (§886 · §893 · ปิดครบ 941 ข้อ) ใช้กับเว็บแอปไหนก็ได้:
-ถ่ายภาพทุกหน้า/หน้าต่าง (Playwright · อ่านอย่างเดียว) → agent รีวิวแยกหมวด → หน้าเว็บตัวติดตามในเครื่อง
-(กด ต้องการให้แก้ / คงเดิมไว้ · แท็บรอเคาะ ตอบคำถาม 3 ตัวเลือก) → แตก agent แก้ขนานกัน แล้วตรวจก่อน commit
-
-**ติดตั้ง** (เลือกอย่างใดอย่างหนึ่ง):
-
-```bash
-# ใช้ได้ทุกโปรเจกต์ — ลิงก์เข้าโฟลเดอร์สกิลของผู้ใช้ (Windows: mklink /J)
-cmd //c mklink /J "%USERPROFILE%\.claude\skills\ui-review-tracker" "E:\github\setup-claude\skills\ui-review-tracker"
-# หรือเฉพาะโปรเจกต์เดียว
-cp -r skills/ui-review-tracker <โปรเจกต์>/.claude/skills/
-```
-
-**เริ่มใช้ในโปรเจกต์:** `python skills/ui-review-tracker/scripts/init.py <โปรเจกต์>` แล้วแก้ `review/config.json` + `review/login.mjs`
-รายละเอียดขั้นตอนทั้งหมดอยู่ใน `skills/ui-review-tracker/SKILL.md`
+รีวิว UI ทั้งแอป → ตัวติดตามงาน → แตก agent แก้ขนานกัน · อยู่ที่เรพอ `ui-review-tracker`
+(`E:/github/ui-review-tracker` · วิธีติดตั้งและใช้งานอยู่ใน README ของเรพอนั้น)

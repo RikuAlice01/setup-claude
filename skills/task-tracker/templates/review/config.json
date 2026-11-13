@@ -1,0 +1,14 @@
+{
+  "title": "รีวิว UI",
+  "baseUrl": "http://127.0.0.1:3000",
+  "port": 4890,
+  "viewport": { "width": 1440, "height": 900 },
+  "locale": "th-TH",
+  "timezone": "Asia/Bangkok",
+  "sections": [
+    { "key": "01", "title": "หมวดตัวอย่าง", "routes": ["/"], "sourceHints": ["src/pages", "src/components"] }
+  ],
+  "shots": [
+    { "id": "example-modal", "route": "/", "open": [{ "clickIfPresent": "button:has-text('เพิ่ม')" }, { "wait": 400 }], "clip": "[role=dialog]", "sourceFiles": [] }
+  ]
+}
